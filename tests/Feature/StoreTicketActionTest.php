@@ -46,7 +46,8 @@ final class StoreTicketActionTest extends TestCase
 
         $this->notifiedAssignments = [];
 
-        $assigner = new class($this->adminUser) implements TicketAssigner {
+        $assigner = new class($this->adminUser) implements TicketAssigner
+        {
             public function __construct(
                 private readonly ?User $adminUser,
             ) {}
@@ -59,7 +60,8 @@ final class StoreTicketActionTest extends TestCase
             }
         };
 
-        $notifier = new class($this->notifiedAssignments) implements TicketNotifier {
+        $notifier = new class($this->notifiedAssignments) implements TicketNotifier
+        {
             /**
              * @param  list<array{ticket_id: int, assignee_id: int}>  $log
              */
