@@ -16,6 +16,7 @@ class Ticket extends Model
         'title',
         'description',
         'priority',
+        'assignee_id ',
     ];
 
     protected $casts = [
