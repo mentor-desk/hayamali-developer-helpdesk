@@ -3,7 +3,6 @@
 namespace App\Http\Requests;
 
 use App\Enums\TicketPriority;
-use App\Enums\TicketStatus;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Enum;
@@ -29,7 +28,7 @@ class StoreTicketRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string'],
             'priority' => ['sometimes', new Enum(TicketPriority::class)],
- 
+
         ];
     }
 }

@@ -12,24 +12,20 @@ use Illuminate\Validation\ValidationException;
 
 class TicketService
 {
-   
-
-    public function createTicket(array $data , User $user)
+    public function createTicket(array $data, User $user)
     {
-         $ticket = new Ticket([
-        'title' => $data['title'],
-        'description' => $data['description'],
-        'priority' => $data['priority'] ?? TicketPriority::Medium->value,
-    ]);
+        $ticket = new Ticket([
+            'title' => $data['title'],
+            'description' => $data['description'],
+            'priority' => $data['priority'] ?? TicketPriority::Medium->value,
+        ]);
 
-    $ticket->user()->associate($user);
-    $ticket->status = TicketStatus::OPEN;
-    $ticket->save();
+        $ticket->user()->associate($user);
+        $ticket->status = TicketStatus::OPEN;
+        $ticket->save();
 
-    return $ticket;
-      
-       
-      
+        return $ticket;
+
     }
 
     public function updateTicket(array $data, Ticket $ticket): Ticket

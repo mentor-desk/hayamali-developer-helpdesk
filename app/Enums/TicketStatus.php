@@ -6,7 +6,7 @@ use App\Exceptions\InvalidTicketTransition;
 
 enum TicketStatus: string
 {
-   case OPEN = 'open';
+    case OPEN = 'open';
     case IN_PROGRESS = 'in_progress';
     case RESOLVED = 'resolved';
     case CLOSED = 'closed';
@@ -26,20 +26,17 @@ enum TicketStatus: string
         };
     }
 
-  
-  
-
     public function canTransactionTo(TicketStatus $action): bool
     {
         return in_array($action, $this->allowedTransitions(), true);
     }
 
-public function ensureCanTransactionTo(self $newStatus): void
-{
-    if ($this === $newStatus || ! $this->canTransactionTo($newStatus)) {
-        throw new InvalidTicketTransition(
-            "Changing the ticket status from '{$this->value}' to '{$newStatus->value}' is not allowed."
-        );
+    public function ensureCanTransactionTo(self $newStatus): void
+    {
+        if ($this === $newStatus || ! $this->canTransactionTo($newStatus)) {
+            throw new InvalidTicketTransition(
+                "Changing the ticket status from '{$this->value}' to '{$newStatus->value}' is not allowed."
+            );
+        }
     }
-}
 }

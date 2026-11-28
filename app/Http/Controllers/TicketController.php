@@ -33,25 +33,20 @@ class TicketController extends Controller
 
     }
 
- public function store(StoreTicketRequest $request)
-{
-    $this->authorize('create', Ticket::class);
+    public function store(StoreTicketRequest $request)
+    {
+        $this->authorize('create', Ticket::class);
 
-    $ticket = $this->ticketService->createTicket(
-        $request->validated(),
-        $request->user()
-    );
+        $ticket = $this->ticketService->createTicket(
+            $request->validated(),
+            $request->user()
+        );
 
-    return (new TicketResource($ticket))
-        ->response()
-        ->setStatusCode(Response::HTTP_CREATED);
-}
+        return (new TicketResource($ticket))
+            ->response()
+            ->setStatusCode(Response::HTTP_CREATED);
+    }
 
-  
-
-    
-
-   
     public function update(UpdateTicketRequest $request, Ticket $ticket)
     {
         $updateTicket = $this->ticketService->updateTicket($request->validated(), $ticket);
@@ -59,6 +54,4 @@ class TicketController extends Controller
         return (new TicketResource($updateTicket))->response()
             ->setStatusCode(Response::HTTP_OK);
     }
-
-
 }

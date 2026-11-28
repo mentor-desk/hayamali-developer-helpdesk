@@ -20,7 +20,7 @@ class Ticket extends Model
 
     protected $casts = [
         'priority' => TicketPriority::class,
-        'status' => TicketStatus::class
+        'status' => TicketStatus::class,
     ];
 
     protected $attributes = [
@@ -79,20 +79,21 @@ class Ticket extends Model
         $this->status = $newStatus;
     }
 
-   public function assignTo(User $assignee): void
-{
-    if ($this->status === TicketStatus::CLOSED) {
-        throw InvalidTicketTransition::closedTicket('assign an agent to');
+    public function assignTo(User $assignee): void
+    {
+        if ($this->status === TicketStatus::CLOSED) {
+            throw InvalidTicketTransition::closedTicket('assign an agent to');
+        }
+
+        $assignee->role?->ensureCanBeAssignedTickets();
+
+        $this->assignee_id = $assignee->id;
+
+        if ($this->status === TicketStatus::OPEN && $this->canTransitionTo(TicketStatus::IN_PROGRESS)) {
+            $this->transitionTo(TicketStatus::IN_PROGRESS);
+        }
     }
 
-    $assignee->role?->ensureCanBeAssignedTickets();
-
-    $this->assignee_id = $assignee->id;
-
-    if ($this->status === TicketStatus::OPEN && $this->canTransitionTo(TicketStatus::IN_PROGRESS)) {
-        $this->transitionTo(TicketStatus::IN_PROGRESS);
-    }
-}
     public function unassign(): void
     {
         $this->assignee_id = null;
@@ -109,17 +110,17 @@ class Ticket extends Model
     }
 
     public function escalatePriority(TicketPriority $target): void
-{
-    if ($this->status === TicketStatus::CLOSED) {
-        throw InvalidTicketTransition::closedTicket('escalate priority on');
-    }
+    {
+        if ($this->status === TicketStatus::CLOSED) {
+            throw InvalidTicketTransition::closedTicket('escalate priority on');
+        }
 
-    if ($this->priority !== null && ! $target->isHigherThan($this->priority)) {
-        throw new InvalidTicketTransition(
-            "Target priority [{$target->value}] must be higher than current priority [{$this->priority->value}]."
-        );
-    }
+        if ($this->priority !== null && ! $target->isHigherThan($this->priority)) {
+            throw new InvalidTicketTransition(
+                "Target priority [{$target->value}] must be higher than current priority [{$this->priority->value}]."
+            );
+        }
 
-    $this->priority = $target;
-}
+        $this->priority = $target;
+    }
 }

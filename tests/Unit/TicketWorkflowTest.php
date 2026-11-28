@@ -11,9 +11,9 @@ use PHPUnit\Framework\TestCase;
 
 class TicketWorkflowTest extends TestCase
 {
-   public function test_status_transitions_allowed_and_forbidden(): void
+    public function test_status_transitions_allowed_and_forbidden(): void
     {
-        
+
         $this->assertTrue(TicketStatus::OPEN->canTransactionTo(TicketStatus::IN_PROGRESS));
         $this->assertTrue(TicketStatus::OPEN->canTransactionTo(TicketStatus::ESCALATED));
         $this->assertTrue(TicketStatus::OPEN->canTransactionTo(TicketStatus::CLOSED));
@@ -28,10 +28,10 @@ class TicketWorkflowTest extends TestCase
 
     public function test_assign_to_assigns_agent_and_moves_open_to_in_progress(): void
     {
-        $ticket = new Ticket();
+        $ticket = new Ticket;
         $ticket->status = TicketStatus::OPEN;
 
-        $agent = new User();
+        $agent = new User;
         $agent->id = 1;
 
         $ticket->assignTo($agent);
@@ -42,7 +42,7 @@ class TicketWorkflowTest extends TestCase
 
     public function test_close_moves_ticket_to_closed(): void
     {
-        $ticket = new Ticket();
+        $ticket = new Ticket;
         $ticket->status = TicketStatus::IN_PROGRESS;
 
         $ticket->close();
@@ -52,7 +52,7 @@ class TicketWorkflowTest extends TestCase
 
     public function test_reopen_moves_closed_ticket_to_open(): void
     {
-        $ticket = new Ticket();
+        $ticket = new Ticket;
         $ticket->status = TicketStatus::CLOSED;
 
         $ticket->reopen();
@@ -60,9 +60,9 @@ class TicketWorkflowTest extends TestCase
         $this->assertSame(TicketStatus::OPEN, $ticket->status);
     }
 
-public function test_escalate_priority_rejects_lower_or_equal_priority(): void
+    public function test_escalate_priority_rejects_lower_or_equal_priority(): void
     {
-        $ticket = new Ticket();
+        $ticket = new Ticket;
         $ticket->status = TicketStatus::OPEN;
         $ticket->priority = TicketPriority::Urgent;
 

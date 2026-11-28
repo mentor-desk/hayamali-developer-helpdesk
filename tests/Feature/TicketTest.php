@@ -17,14 +17,14 @@ final class TicketTest extends TestCase
 
     private function makeUser(string $role = UserRole::USER->value, ?int $id = null): User
     {
-        $user = new User();
+        $user = new User;
 
         if ($id !== null) {
             $user->id = $id;
         }
 
         $user->name = 'Test User';
-        $user->email = uniqid('user_', true) . '@example.com';
+        $user->email = uniqid('user_', true).'@example.com';
         $user->password = Hash::make('password');
         $user->role = $role;
         $user->save();
@@ -34,7 +34,7 @@ final class TicketTest extends TestCase
 
     public function makeTicket(User $owner, array $overrides = []): Ticket
     {
-        $ticket = new Ticket();
+        $ticket = new Ticket;
         $ticket->user_id = $owner->id;
         $ticket->title = $overrides['title'] ?? 'Sample Ticket';
         $ticket->description = $overrides['description'] ?? 'Sample description';
