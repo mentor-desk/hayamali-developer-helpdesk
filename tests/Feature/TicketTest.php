@@ -104,4 +104,35 @@ final class TicketTest extends TestCase
             ->assertStatus(422)
             ->assertJsonValidationErrors(['status']);
     }
+
+
+
+  public function test_ac2_forbidden_status_move_is_rejected(): void
+{
+    $user = User::create([
+        'name' => 'Admin User',
+        'email' => 'admin-ac2@example.com',
+        'password' => bcrypt('password'),
+        'role' => UserRole::ADMIN->value,
+    ]);
+
+    $ticket = Ticket::create([
+        'user_id' => $user->id,
+        'title' => 'Sample Ticket',
+        'description' => 'Testing forbidden status transition.',
+        'status' => TicketStatus::OPEN->value,
+        'priority' => TicketPriority::Medium->value,
+    ]);
+
+    $response = $this->actingAs($user)->patchJson("/api/tickets/{$ticket->id}", [
+        'status' => TicketStatus::RESOLVED->value,
+    ]);
+
+    $response->assertStatus(422);
+
+    $this->assertDatabaseHas('tickets', [
+        'id' => $ticket->id,
+        'status' => TicketStatus::OPEN->value,
+    ]);
+}
 }
