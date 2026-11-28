@@ -49,6 +49,7 @@ class TicketController extends Controller
 
     public function update(UpdateTicketRequest $request, Ticket $ticket)
     {
+        $this->authorize('update', $ticket);
         $updateTicket = $this->ticketService->updateTicket($request->validated(), $ticket);
 
         return (new TicketResource($updateTicket))->response()
