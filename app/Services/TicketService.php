@@ -2,31 +2,34 @@
 
 namespace App\Services;
 
+use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
 use App\Models\Ticket;
 use App\Models\User;
-use App\Repositories\TicketRepository;
 use DomainException;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\ValidationException;
 
 class TicketService
 {
-    public function __construct(
-        protected TicketRepository $ticketRepository
-    ) {}
+   
 
-    public function createTicket(array $data, User $user)
+    public function createTicket(array $data , User $user)
     {
+         $ticket = new Ticket([
+        'title' => $data['title'],
+        'description' => $data['description'],
+        'priority' => $data['priority'] ?? TicketPriority::Medium->value,
+    ]);
 
-        $payload = [
-            'title' => $data['title'],
-            'description' => $data['description'],
-            'status' => $data['status'] ?? 'open',
-            'priority' => $data['priority'] ?? 'medium',
-        ];
+    $ticket->user()->associate($user);
+    $ticket->status = TicketStatus::OPEN;
+    $ticket->save();
 
-        return $this->ticketRepository->create($payload, $user);
+    return $ticket;
+      
+       
+      
     }
 
     public function updateTicket(array $data, Ticket $ticket): Ticket

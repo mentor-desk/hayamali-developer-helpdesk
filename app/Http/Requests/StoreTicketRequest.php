@@ -29,7 +29,7 @@ class StoreTicketRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string'],
             'priority' => ['sometimes', new Enum(TicketPriority::class)],
-            'status' => ['sometimes', new Enum(TicketStatus::class)],
+ 
         ];
     }
 }

@@ -4,7 +4,10 @@ namespace App\Models;
 
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
+use App\Exceptions\InvalidTicketTransition;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Ticket extends Model
 {
@@ -13,65 +16,61 @@ class Ticket extends Model
         'title',
         'description',
         'priority',
-        'status',
-        'assignee_id',
-
     ];
 
     protected $casts = [
         'priority' => TicketPriority::class,
-        'status' => TicketStatus::class,
+        'status' => TicketStatus::class
     ];
 
     protected $attributes = [
-        'status' => 'open',
+        'status' => TicketStatus::OPEN->value,
     ];
 
-    public function user()
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    public function scopeForUser($query, $user)
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assignee_id');
+    }
+
+    public function scopeForUser(Builder $query, ?User $user): Builder
     {
         if (! $user || $user->role !== 'admin') {
-            $userId = $user ? $user->id : null;
-
-            return $query->where('user_id', $userId);
+            return $query->where('user_id', $user?->id);
         }
 
         return $query;
     }
 
-    public function scopeWithStatus($query, $status)
+    public function scopeWithStatus(Builder $query, TicketStatus|string|null $status): Builder
     {
         if (! $status) {
             return $query;
         }
 
-        return $query->where('status', $status);
+        $value = $status instanceof TicketStatus ? $status->value : $status;
 
+        return $query->where('status', $value);
     }
 
-    public function scopeWithPriority($query, $priority)
+    public function scopeWithPriority(Builder $query, TicketPriority|string|null $priority): Builder
     {
-
         if (! $priority) {
             return $query;
         }
 
-        return $query->where('priority', $priority);
+        $value = $priority instanceof TicketPriority ? $priority->value : $priority;
+
+        return $query->where('priority', $value);
     }
 
-    public function assignee()
+    public function canTransitionTo(TicketStatus $newStatus): bool
     {
-
-        return $this->belongsTo(User::class, 'assignee_id');
-    }
-
-    public function canTransactionTo(TicketStatus $newStatus): bool
-    {
-        return $this->status->canTransactionTo($newStatus);
+        return $this->status->canTransitionTo($newStatus);
     }
 
     public function transitionTo(TicketStatus $newStatus): void
@@ -80,14 +79,47 @@ class Ticket extends Model
         $this->status = $newStatus;
     }
 
-    public function assignTo(User $assignee): void
-    {
-        $assignee->role->ensureCanBeAssignedTickets();
-        $this->assignee_id = $assignee->id;
+   public function assignTo(User $assignee): void
+{
+    if ($this->status === TicketStatus::CLOSED) {
+        throw InvalidTicketTransition::closedTicket('assign an agent to');
     }
 
+    $assignee->role?->ensureCanBeAssignedTickets();
+
+    $this->assignee_id = $assignee->id;
+
+    if ($this->status === TicketStatus::OPEN && $this->canTransitionTo(TicketStatus::IN_PROGRESS)) {
+        $this->transitionTo(TicketStatus::IN_PROGRESS);
+    }
+}
     public function unassign(): void
     {
         $this->assignee_id = null;
     }
+
+    public function close(): void
+    {
+        $this->transitionTo(TicketStatus::CLOSED);
+    }
+
+    public function reopen(): void
+    {
+        $this->transitionTo(TicketStatus::OPEN);
+    }
+
+    public function escalatePriority(TicketPriority $target): void
+{
+    if ($this->status === TicketStatus::CLOSED) {
+        throw InvalidTicketTransition::closedTicket('escalate priority on');
+    }
+
+    if ($this->priority !== null && ! $target->isHigherThan($this->priority)) {
+        throw new InvalidTicketTransition(
+            "Target priority [{$target->value}] must be higher than current priority [{$this->priority->value}]."
+        );
+    }
+
+    $this->priority = $target;
+}
 }
