@@ -70,7 +70,7 @@ class Ticket extends Model
 
     public function canTransitionTo(TicketStatus $newStatus): bool
     {
-        return $this->status->canTransitionTo($newStatus);
+        return $this->status->canTransactionTo($newStatus);
     }
 
     public function transitionTo(TicketStatus $newStatus): void
