@@ -33,57 +33,26 @@ class TicketController extends Controller
 
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create() {}
-
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(StoreTicketRequest $request)
     {
         $this->authorize('create', Ticket::class);
-        $ticket = $this->ticketService->createTicket($request->validated(),
-            $request->user());
+
+        $ticket = $this->ticketService->createTicket(
+            $request->validated(),
+            $request->user()
+        );
 
         return (new TicketResource($ticket))
             ->response()
             ->setStatusCode(Response::HTTP_CREATED);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(UpdateTicketRequest $request, Ticket $ticket)
     {
+        $this->authorize('update', $ticket);
         $updateTicket = $this->ticketService->updateTicket($request->validated(), $ticket);
 
         return (new TicketResource($updateTicket))->response()
             ->setStatusCode(Response::HTTP_OK);
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
     }
 }
