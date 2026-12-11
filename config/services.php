@@ -32,6 +32,9 @@ return [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
+           
+           'ticket_webhook_url' => env('SLACK_TICKET_WEBHOOK_URL'),
+
         ],
     ],
 

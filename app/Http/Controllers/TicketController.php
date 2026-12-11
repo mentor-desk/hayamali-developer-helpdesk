@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\StoreTicketAction;
 use App\Http\Requests\StoreTicketRequest;
 use App\Http\Requests\UpdateTicketRequest;
 use App\Http\Resources\TicketResource;
@@ -33,14 +34,18 @@ class TicketController extends Controller
 
     }
 
-    public function store(StoreTicketRequest $request)
+    public function store(StoreTicketRequest $request, StoreTicketAction $action)
     {
         $this->authorize('create', Ticket::class);
+        $validated = $request->validated();
 
-        $ticket = $this->ticketService->createTicket(
-            $request->validated(),
-            $request->user()
-        );
+        $userId = $request->user()?->id;
+
+        if ($userId === null) {
+            abort(Response::HTTP_UNAUTHORIZED);
+        }
+
+        $ticket = $action->execute($validated, $userId);
 
         return (new TicketResource($ticket))
             ->response()

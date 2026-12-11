@@ -14,7 +14,7 @@ final class PriorityTicketAssigner implements TicketAssigner
     {
         return match ($ticket->priority) {
             TicketPriority::Urgent => User::query()
-                ->where('role', UserRole::ADMIN->value)
+                ->where('role', UserRole::SENIOR_AGENT->value) // Adjust case name to match your UserRole enum
                 ->first(),
 
             TicketPriority::High => User::query()

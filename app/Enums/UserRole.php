@@ -9,6 +9,9 @@ enum UserRole: string
     case ADMIN = 'admin';
     case USER = 'user';
     case SUPPORT_AGENT = 'support_agent';
+    case SENIOR_AGENT = 'senior_agent';
+
+    case AGENT = 'agent';
 
     public static function values()
     {
@@ -25,6 +28,7 @@ enum UserRole: string
         return [
             self::ADMIN,
             self::SUPPORT_AGENT,
+            self::SENIOR_AGENT,
         ];
     }
 
