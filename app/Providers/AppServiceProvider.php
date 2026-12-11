@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Contracts\AssigneeLookup;
 use App\Contracts\TicketAssigner;
 use App\Contracts\TicketNotifier;
 use App\Services\Assignment\PriorityTicketAssigner;
@@ -18,6 +19,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(TicketAssigner::class, PriorityTicketAssigner::class);
         $this->app->bind(TicketNotifier::class, SlackTicketNotifier::class);
+        $this->app->bind(AssigneeLookup::class, EloquentAssigneeLookup::class);
         $this->app->when(SlackTicketNotifier::class)
             ->needs('$webhookUrl')
             ->give(static fn (Application $app): string => (string) $app['config']->get('services.slack.ticket_webhook_url', ''));

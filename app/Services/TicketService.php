@@ -1,18 +1,24 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services;
 
+use App\Contracts\AssigneeLookup;
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
 use App\Models\Ticket;
 use App\Models\User;
 use DomainException;
-use Illuminate\Support\Arr;
 use Illuminate\Validation\ValidationException;
 
-class TicketService
+final class TicketService
 {
-    public function createTicket(array $data, User $user)
+    public function __construct(
+        private readonly AssigneeLookup $assigneeLookup,
+    ) {}
+
+    public function createTicket(array $data, User $user): Ticket
     {
         $ticket = new Ticket([
             'title' => $data['title'],
@@ -25,16 +31,15 @@ class TicketService
         $ticket->save();
 
         return $ticket;
-
     }
 
     public function updateTicket(array $data, Ticket $ticket): Ticket
     {
-        if (Arr::has($data, 'status')) {
+        if (array_key_exists('status', $data)) {
             $this->updateStatus($ticket, $data['status']);
         }
 
-        if (Arr::has($data, 'assignee_id')) {
+        if (array_key_exists('assignee_id', $data)) {
             $this->updateAssignee($ticket, $data['assignee_id']);
         }
 
@@ -57,13 +62,19 @@ class TicketService
 
     private function updateAssignee(Ticket $ticket, ?int $assigneeId): void
     {
-        if (is_null($assigneeId)) {
+        if ($assigneeId === null) {
             $ticket->unassign();
 
             return;
         }
 
-        $assignee = User::select(['id', 'role'])->findOrFail($assigneeId);
+        $assignee = $this->assigneeLookup->findAssignee($assigneeId);
+
+        if ($assignee === null) {
+            throw ValidationException::withMessages([
+                'assignee_id' => ["Selected assignee [{$assigneeId}] was not found."],
+            ]);
+        }
 
         $this->runDomainAction(
             fn () => $ticket->assignTo($assignee),
